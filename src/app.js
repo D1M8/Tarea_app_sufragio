@@ -1,24 +1,28 @@
 const express = require('express')
 const cors = require('cors')
-const path = require('path')
+const routes = require('./routes')
 
 const app = express()
 
 app.use(cors())
 app.use(express.json())
-app.use(express.urlencoded({ extended: true }))
 
-// Sirve los archivos de tu frontend (index.html, css, js)
-app.use(express.static(path.join(__dirname, '..', 'public')))
+// Servir la carpeta public (frontend)
+app.use(express.static('public'))
 
-// Ruta de prueba para verificar que el servidor responde
+// Montar las rutas de la API
+app.use('/api', routes)
+
+// Endpoint de prueba rápido
 app.get('/api/health', (req, res) => {
   res.json({ ok: true, mensaje: 'API GRUPOJAVAL funcionando' })
 })
 
-// Redirección a la página principal
-app.get('/', (req, res) => {
-  res.redirect('/index.html')
+// Middleware global de manejo de errores (captura los httpError)
+app.use((err, req, res, next) => {
+  const status = err.status || 500
+  const message = err.message || 'Error interno del servidor'
+  res.status(status).json({ ok: false, mensaje: message })
 })
 
 module.exports = app
